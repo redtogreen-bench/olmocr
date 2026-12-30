@@ -8,7 +8,6 @@ import re
 import subprocess
 import uuid
 from concurrent.futures import ThreadPoolExecutor
-from typing import Dict, List
 
 import pypdf
 from anthropic import Anthropic
@@ -173,7 +172,7 @@ def extract_page_from_pdf(input_path, output_path, page_num):
 
         return True
     except Exception as e:
-        print(f"Error extracting page {page_num} from {input_path}: {str(e)}")
+        print(f"Error extracting page {page_num} from {input_path}: {e!s}")
         return False
 
 
@@ -213,8 +212,7 @@ async def render_pdf_with_playwright(html_content, output_pdf_path, png_width, p
                 await page.add_script_tag(path=katex_autorender_js_path)
 
                 # Run the KaTeX auto-renderer immediately rather than waiting for DOMContentLoaded
-                await page.evaluate(
-                    """
+                await page.evaluate("""
                     renderMathInElement(document.body, {
                         // customised options
                         // • auto-render specific keys, e.g.:
@@ -225,8 +223,7 @@ async def render_pdf_with_playwright(html_content, output_pdf_path, png_width, p
                         // • rendering keys, e.g.:
                         throwOnError: false
                     });
-                """
-                )
+                """)
 
                 # Save as PDF with formatting options
                 await page.pdf(
@@ -251,14 +248,14 @@ async def render_pdf_with_playwright(html_content, output_pdf_path, png_width, p
                     return False
 
         except Exception as e:
-            print(f"Error rendering PDF with Playwright at scale {scale}: {str(e)}")
+            print(f"Error rendering PDF with Playwright at scale {scale}: {e!s}")
             # Try the next scale factor
 
     print("Failed to render PDF as a single page with any scale factor")
     return False
 
 
-def generate_tests_from_html(html_content: str, pdf_id: str, page_num: int, verbose_table_testing: bool = False) -> List[Dict]:
+def generate_tests_from_html(html_content: str, pdf_id: str, page_num: int, verbose_table_testing: bool = False) -> list[dict]:
     """
     Generate tests from HTML content parsed from the PDF.
 
@@ -934,8 +931,7 @@ def main():
                     with file_lock:
                         # Append each test as a separate JSON line
                         with open(synthetic_json_path, "a") as f:
-                            for test in result["tests"]:
-                                f.write(json.dumps(test) + "\n")
+                            f.writelines(json.dumps(test) + "\n" for test in result["tests"])
 
                         # Update counters
                         test_counter += len(result["tests"])

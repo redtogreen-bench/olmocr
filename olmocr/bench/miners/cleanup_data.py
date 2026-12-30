@@ -81,7 +81,7 @@ def extract_single_page_pdfs(source_pdf_dir, target_pdf_dir, pdf_page_tests):
             print(f"Created single-page PDF: {output_path}")
 
         except Exception as e:
-            print(f"Error processing {pdf_name} page {page_num}: {str(e)}")
+            print(f"Error processing {pdf_name} page {page_num}: {e!s}")
 
     return processed_pairs
 

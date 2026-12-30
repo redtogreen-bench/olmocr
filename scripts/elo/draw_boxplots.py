@@ -14,10 +14,10 @@ import re
 from pathlib import Path
 
 import click
-import matplotlib.font_manager as font_manager
 import matplotlib.pyplot as plt
 import numpy as np
 import requests
+from matplotlib import font_manager
 
 # AI2 Colors
 AI2_PINK = "#f0529c"
@@ -46,8 +46,7 @@ def download_and_cache_file(url, cache_dir=None):
         response.raise_for_status()
 
         with open(cached_path, "wb") as f:
-            for chunk in response.iter_content(chunk_size=8192):
-                f.write(chunk)
+            f.writelines(response.iter_content(chunk_size=8192))
 
     return str(cached_path)
 
@@ -188,7 +187,7 @@ def main(input_file, output_file, manrope_medium_font_path):
         click.echo(f"Plot successfully saved to {output_file}")
 
     except Exception as e:
-        click.echo(f"Error: {str(e)}", err=True)
+        click.echo(f"Error: {e!s}", err=True)
         raise click.Abort()
 
 

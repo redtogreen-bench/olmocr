@@ -1,7 +1,7 @@
 import csv
 import re
 from collections import defaultdict
-from typing import Any, DefaultDict
+from typing import Any
 from urllib.parse import parse_qs, urlencode, urlsplit, urlunsplit
 
 import requests  # type: ignore
@@ -109,7 +109,7 @@ def build_comparison_report(entries_dict, datastore):
       comparisons[(A, B)] = [A_wins, B_wins],
         where A < B lexicographically in that tuple.
     """
-    comparisons: DefaultDict[Any, list[int]] = defaultdict(lambda: [0, 0])
+    comparisons: defaultdict[Any, list[int]] = defaultdict(lambda: [0, 0])
 
     for entry_id, vote in datastore.items():
         if entry_id not in entries_dict:

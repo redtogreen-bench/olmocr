@@ -18,7 +18,6 @@ import base64
 import json
 import os
 import random
-from typing import List
 
 import pypdf
 from google import genai
@@ -64,11 +63,11 @@ def extract_page_from_pdf(input_path: str, output_path: str, page_num: int) -> b
 
         return True
     except Exception as e:
-        print(f"Error extracting page {page_num} from {input_path}: {str(e)}")
+        print(f"Error extracting page {page_num} from {input_path}: {e!s}")
         return False  # Return False instead of raising to continue processing other PDFs
 
 
-def detect_long_text(pdf_path: str, page_num: int, api_key: str) -> List[str]:
+def detect_long_text(pdf_path: str, page_num: int, api_key: str) -> list[str]:
     """
     Use Gemini to detect long text in a rendered PDF page.
 
@@ -90,7 +89,7 @@ def detect_long_text(pdf_path: str, page_num: int, api_key: str) -> List[str]:
         try:
             image_base64 = render_pdf_to_base64png(pdf_path, page_num=page_num + 1, target_longest_image_dim=2048)  # render_pdf_to_base64png is 1-indexed
         except Exception as e:
-            print(f"Error rendering PDF page {page_num+1} from {pdf_path}: {str(e)}")
+            print(f"Error rendering PDF page {page_num+1} from {pdf_path}: {e!s}")
             return []
 
         image_part = types.Part(inline_data=types.Blob(mime_type="image/png", data=base64.b64decode(image_base64)))
@@ -144,12 +143,12 @@ def detect_long_text(pdf_path: str, page_num: int, api_key: str) -> List[str]:
             return []
 
     except Exception as e:
-        print(f"Error detecting text in {pdf_path} page {page_num+1}: {str(e)}")
+        print(f"Error detecting text in {pdf_path} page {page_num+1}: {e!s}")
         return []
 
 
 def process_pdf(
-    pdf_path: str, output_dir: str, api_key: str, tests: List[TextPresenceTest], max_pages_per_pdf: int = 20, force_processing: bool = True
+    pdf_path: str, output_dir: str, api_key: str, tests: list[TextPresenceTest], max_pages_per_pdf: int = 20, force_processing: bool = True
 ) -> bool:
     """
     Process a single PDF, extracting text from multiple pages.
@@ -243,11 +242,11 @@ def process_pdf(
         return pdf_processed
 
     except Exception as e:
-        print(f"Error processing {pdf_filename}: {str(e)}")
+        print(f"Error processing {pdf_filename}: {e!s}")
         return False
 
 
-def get_pdf_files_from_directory(directory: str) -> List[str]:
+def get_pdf_files_from_directory(directory: str) -> list[str]:
     """
     Get a list of all PDF files in a directory.
 

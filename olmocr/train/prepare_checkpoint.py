@@ -79,8 +79,7 @@ def download_file_from_hf(filename: str, destination_dir: str, hf_base_url: str)
     response.raise_for_status()
 
     with open(local_path, "wb") as f:
-        for chunk in response.iter_content(chunk_size=8192):
-            f.write(chunk)
+        f.writelines(response.iter_content(chunk_size=8192))
 
     print(f"Downloaded {filename}")
 

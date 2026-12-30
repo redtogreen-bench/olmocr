@@ -4,7 +4,6 @@ import tarfile
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from os import PathLike
 from pathlib import Path
-from typing import Optional
 
 import pandas as pd
 from huggingface_hub import snapshot_download
@@ -22,7 +21,7 @@ def extract_tarball(tarball_path: Path, extract_dir: Path) -> int:
         return 0
 
 
-def prepare_olmocr_mix(dataset_path: str, subset: str, split: str, destination: str | PathLike, max_examples: Optional[int] = None) -> str:
+def prepare_olmocr_mix(dataset_path: str, subset: str, split: str, destination: str | PathLike, max_examples: int | None = None) -> str:
     """
     Prepare OLMoCR mix dataset by downloading from HuggingFace and organizing into a folder structure.
 
@@ -153,8 +152,7 @@ def prepare_olmocr_mix(dataset_path: str, subset: str, split: str, destination: 
 
                     # Write front matter
                     f.write("---\n")
-                    for k, v in front_matter.items():
-                        f.write(f"{k}: {v}\n")
+                    f.writelines(f"{k}: {v}\n" for k, v in front_matter.items())
 
                     if natural_text is not None and len(natural_text.strip()) > 0:
                         f.write("---\n")

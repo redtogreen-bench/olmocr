@@ -23,7 +23,6 @@ import re
 import subprocess
 import uuid
 from concurrent.futures import ThreadPoolExecutor
-from typing import Dict, List
 
 import pypdf
 from anthropic import Anthropic
@@ -124,7 +123,7 @@ def generate_html_from_image(client, image_base64):
         return None
 
 
-def generate_tests_from_html(html_content: str, pdf_id: str, page_num: int) -> List[Dict]:
+def generate_tests_from_html(html_content: str, pdf_id: str, page_num: int) -> list[dict]:
     """
     Generate order tests from HTML content by splitting the main text into sentences and pairing them.
     Only order tests are generated.
@@ -201,17 +200,15 @@ async def render_pdf_with_playwright(html_content, output_pdf_path, png_width, p
                 await page.add_script_tag(path=katex_js_path)
                 await page.add_script_tag(path=katex_autorender_js_path)
 
-                await page.evaluate(
-                    """
+                await page.evaluate("""
                     renderMathInElement(document.body, {
                         delimiters: [
-                            {left: '\\\$begin:math:text$', right: '\\\\\\$end:math:text$', display: false},
-                            {left: '\\\$begin:math:display$', right: '\\\\\\$end:math:display$', display: true}
+                            {left: '\\\\$begin:math:text$', right: '\\\\\\$end:math:text$', display: false},
+                            {left: '\\\\$begin:math:display$', right: '\\\\\\$end:math:display$', display: true}
                         ],
                         throwOnError: false
                     });
-                    """
-                )
+                    """)
 
                 await page.pdf(path=output_pdf_path, scale=scale, print_background=True)
                 await browser.close()
@@ -382,8 +379,7 @@ def main():
                     results.append(result)
                     with file_lock:
                         with open(synthetic_json_path, "a") as f:
-                            for test in result["tests"]:
-                                f.write(json.dumps(test) + "\n")
+                            f.writelines(json.dumps(test) + "\n" for test in result["tests"])
                         test_counter += len(result["tests"])
                         for test in result["tests"]:
                             if test.get("type") == "order":

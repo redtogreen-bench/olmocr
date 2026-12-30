@@ -86,7 +86,6 @@ class Token:
 class ExpressionNode:
     """Base class for expression tree nodes"""
 
-    pass
 
 
 class RuleNode(ExpressionNode):
@@ -2105,7 +2104,7 @@ IoU: {iou:.4f}
     logger.info("\n--- AVAILABLE ATTRIBUTES ---")
     all_attributes = set()
     for doc in all_docs:
-        if "attributes" in doc and doc["attributes"]:
+        if doc.get("attributes"):
             all_attributes.update(doc["attributes"].keys())
 
     if all_attributes:

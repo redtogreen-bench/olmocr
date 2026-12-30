@@ -158,7 +158,7 @@ def main():
         print(f"\nDocument ID: {doc_id}")
         for flag, ngram in details:
             # Print the flag in a fixed-width field (4 characters) followed by the n-gram representation.
-            print(f"{flag:4} {repr(ngram)}")
+            print(f"{flag:4} {ngram!r}")
         percentage = (match_count / sample_count * 100) if sample_count else 0
         print(f"Matched n-grams: {match_count}/{sample_count} ({percentage:.2f}%)")
 
