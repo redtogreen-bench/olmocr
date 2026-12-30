@@ -3,8 +3,8 @@ import glob
 import json
 import os
 import random
+from collections.abc import Generator
 from concurrent.futures import ProcessPoolExecutor, as_completed
-from typing import Generator
 from urllib.parse import urlparse
 
 import boto3
@@ -237,7 +237,7 @@ def main():
                             break
 
                 except Exception as e:
-                    print(f"Error processing {pdf_path}: {str(e)}")
+                    print(f"Error processing {pdf_path}: {e!s}")
 
     # Close the last open file
     cur_file.close()

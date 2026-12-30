@@ -77,7 +77,7 @@ async def process_pdf(pdf_path, page_num, method, kwargs, output_path, is_async)
 
         return True
     except Exception as ex:
-        print(f"Exception {str(ex)} occurred while processing {os.path.basename(output_path)}")
+        print(f"Exception {ex!s} occurred while processing {os.path.basename(output_path)}")
         # Write blank to this file, so that it's marked as an error and not just skipped in evals
         with open(output_path, "w") as out_f:
             out_f.write("")

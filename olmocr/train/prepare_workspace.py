@@ -15,7 +15,6 @@ import logging
 import os
 import sys
 from pathlib import Path
-from typing import Dict, List, Optional, Tuple
 from urllib.parse import urlparse
 
 import boto3
@@ -43,7 +42,7 @@ def fetch_s3_file(s3_url: str, local_path: str) -> str:
     return local_path
 
 
-def list_s3_result_files(s3_client, workspace_path: str) -> List[str]:
+def list_s3_result_files(s3_client, workspace_path: str) -> list[str]:
     """List all JSONL files in the S3 workspace results directory."""
     bucket, prefix = parse_s3_path(workspace_path)
     results_prefix = os.path.join(prefix, "results").rstrip("/") + "/"
@@ -65,7 +64,7 @@ def download_s3_file(s3_client, s3_path: str) -> str:
     return response["Body"].read().decode("utf-8")
 
 
-def load_jsonl_files(results_dir: Path) -> List[Path]:
+def load_jsonl_files(results_dir: Path) -> list[Path]:
     """Load all JSONL files from the workspace results directory."""
     jsonl_files = list(results_dir.glob("*.jsonl"))
     if not jsonl_files:
@@ -76,7 +75,7 @@ def load_jsonl_files(results_dir: Path) -> List[Path]:
     return jsonl_files
 
 
-def parse_jsonl_entry(entry: Dict) -> Optional[Dict]:
+def parse_jsonl_entry(entry: dict) -> dict | None:
     """Parse a single JSONL entry and extract relevant information."""
     try:
         text = entry.get("text", "")
@@ -99,7 +98,7 @@ def parse_jsonl_entry(entry: Dict) -> Optional[Dict]:
         return None
 
 
-def extract_page_text(text: str, page_boundaries: List[List[int]]) -> Dict[int, str]:
+def extract_page_text(text: str, page_boundaries: list[list[int]]) -> dict[int, str]:
     """
     Extract text for each page based on character boundaries.
 
@@ -155,7 +154,7 @@ def extract_pdf_page(pdf_path: str, page_num: int, output_path: str) -> bool:
         return False
 
 
-def process_document(entry_data: Dict, output_dir: Path, cache_dir: Path) -> Tuple[int, int]:
+def process_document(entry_data: dict, output_dir: Path, cache_dir: Path) -> tuple[int, int]:
     """
     Process a single document: extract pages and create markdown files.
 
@@ -240,7 +239,7 @@ def process_document(entry_data: Dict, output_dir: Path, cache_dir: Path) -> Tup
     return successful, failed
 
 
-def process_workspace(workspace_path: str, output_dir: Path, max_examples: Optional[int] = None) -> None:
+def process_workspace(workspace_path: str, output_dir: Path, max_examples: int | None = None) -> None:
     """
     Process all JSONL files in the workspace and create training data.
 

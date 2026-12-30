@@ -8,7 +8,6 @@ import posixpath
 import time
 from io import BytesIO, TextIOWrapper
 from pathlib import Path
-from typing import List, Optional
 from urllib.parse import urlparse
 
 import boto3
@@ -84,7 +83,7 @@ def expand_s3_glob(s3_client, s3_glob: str) -> dict[str, str]:
             raise
 
 
-def get_s3_bytes(s3_client, s3_path: str, start_index: Optional[int] = None, end_index: Optional[int] = None) -> bytes:
+def get_s3_bytes(s3_client, s3_path: str, start_index: int | None = None, end_index: int | None = None) -> bytes:
     is_cloud_path = s3_path.startswith("s3://") or s3_path.startswith("gs://") or s3_path.startswith("weka://")
 
     # Fall back for local files
@@ -196,7 +195,7 @@ def is_running_on_gcp():
         return False
 
 
-def download_directory(model_choices: List[str], local_dir: str):
+def download_directory(model_choices: list[str], local_dir: str):
     """
     Download the model to a specified local directory.
     The function will attempt to download from the first available source in the provided list.

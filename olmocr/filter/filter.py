@@ -2,7 +2,6 @@ import logging
 import re
 import subprocess
 from collections import Counter
-from typing import List
 
 from lingua import Language, LanguageDetectorBuilder
 from pypdf import PdfReader
@@ -143,7 +142,7 @@ if __name__ == "__main__":
 
     # Load the list of S3 paths with a progress bar
     with open("/home/ubuntu/s2pdf_paths_1M.txt", "r") as f:
-        s3_work_paths: List[str] = list(filter(None, (line.strip() for line in tqdm(f, desc="Loading paths"))))
+        s3_work_paths: list[str] = list(filter(None, (line.strip() for line in tqdm(f, desc="Loading paths"))))
 
     # Initialize the PDF filter
     filter = PdfFilter(
@@ -161,43 +160,42 @@ if __name__ == "__main__":
     pdf_iter = iter(s3_work_paths)  # Iterator for PDFs
 
     # Process the PDFs with limited concurrent futures
-    with open(keep_path, "w") as fkeep, open(remove_path, "w") as fremove:
-        with ProcessPoolExecutor(max_workers=max_pending) as executor:
-            pending_futures = {}
+    with open(keep_path, "w") as fkeep, open(remove_path, "w") as fremove, ProcessPoolExecutor(max_workers=max_pending) as executor:
+        pending_futures = {}
 
-            with tqdm(total=total_pdfs, desc="Processing PDFs") as pbar:
-                # Submit initial batch of futures
-                for _ in range(min(max_pending, total_pdfs)):
-                    s3_path = next(pdf_iter)
-                    future = executor.submit(process_pdf, s3_path)
-                    pending_futures[future] = s3_path
+        with tqdm(total=total_pdfs, desc="Processing PDFs") as pbar:
+            # Submit initial batch of futures
+            for _ in range(min(max_pending, total_pdfs)):
+                s3_path = next(pdf_iter)
+                future = executor.submit(process_pdf, s3_path)
+                pending_futures[future] = s3_path
 
-                while pending_futures:
-                    # Wait for the next future to complete
-                    done, _ = wait(  # type: ignore
-                        pending_futures.keys(),
-                        timeout=0.1,
-                        return_when=FIRST_COMPLETED,
-                    )
+            while pending_futures:
+                # Wait for the next future to complete
+                done, _ = wait(  # type: ignore
+                    pending_futures.keys(),
+                    timeout=0.1,
+                    return_when=FIRST_COMPLETED,
+                )
 
-                    for future in done:
-                        s3_path = pending_futures.pop(future)
-                        try:
-                            s3_path, result = future.result()
-                            if result == "keep":
-                                fkeep.write(s3_path + "\n")
-                            elif result == "remove":
-                                fremove.write(s3_path + "\n")
-                        except Exception as e:
-                            print(f"Error processing {s3_path}: {e}")
+                for future in done:
+                    s3_path = pending_futures.pop(future)
+                    try:
+                        s3_path, result = future.result()
+                        if result == "keep":
+                            fkeep.write(s3_path + "\n")
+                        elif result == "remove":
+                            fremove.write(s3_path + "\n")
+                    except Exception as e:
+                        print(f"Error processing {s3_path}: {e}")
 
-                        # Update the progress bar
-                        pbar.update(1)
+                    # Update the progress bar
+                    pbar.update(1)
 
-                        # Submit a new future if there are more PDFs
-                        try:
-                            s3_path = next(pdf_iter)
-                            future = executor.submit(process_pdf, s3_path)
-                            pending_futures[future] = s3_path
-                        except StopIteration:
-                            pass  # No more PDFs to process
+                    # Submit a new future if there are more PDFs
+                    try:
+                        s3_path = next(pdf_iter)
+                        future = executor.submit(process_pdf, s3_path)
+                        pending_futures[future] = s3_path
+                    except StopIteration:
+                        pass  # No more PDFs to process

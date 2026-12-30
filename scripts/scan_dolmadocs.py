@@ -10,7 +10,7 @@ import sqlite3
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any
 
 import boto3
 import requests
@@ -71,7 +71,7 @@ def deobfuscate_code(obfuscated_code):
         return "ERROR_DECODING"
 
 
-def parse_pdf_hash(pretty_pdf_path: str) -> Optional[str]:
+def parse_pdf_hash(pretty_pdf_path: str) -> str | None:
     pattern = r"s3://ai2-s2-pdfs/([a-f0-9]{4})/([a-f0-9]+)\.pdf"
     match = re.match(pattern, pretty_pdf_path)
     if match:
@@ -79,7 +79,7 @@ def parse_pdf_hash(pretty_pdf_path: str) -> Optional[str]:
     return None
 
 
-def get_original_url(pdf_hash: str, db_path: str) -> Optional[str]:
+def get_original_url(pdf_hash: str, db_path: str) -> str | None:
     """Look up the original URL for a PDF hash in the SQLite database."""
     if not pdf_hash:
         return None
@@ -958,7 +958,7 @@ def create_html_output(random_pages, pdf_s3_client, output_path, workspace_path,
                         Status: <span class="annotation-status status-pending" id="status-{i}">Pending</span>
                     </p>
                 </div>
-                <div class="error">Error: {str(e)}</div>
+                <div class="error">Error: {e!s}</div>
                 <div class="annotation-interface{active_class}" data-id="page-{i}" data-pdf-path="{pdf_path}" data-pdf-page="{page_num}">
                     <div class="question-container" id="question1-{i}">
                         <p class="question-text">Is this document intended for public release or dissemination?</p>
@@ -1573,7 +1573,7 @@ def generate_sample_set(args, i, s3_client, pdf_s3_client, result_files):
     return output_filename
 
 
-def extract_datastore_url(html_content: str) -> Optional[str]:
+def extract_datastore_url(html_content: str) -> str | None:
     """Extract the presigned datastore URL from HTML content."""
     match = re.search(r'const\s+presignedGetUrl\s*=\s*"([^"]+)"', html_content)
     if match:
@@ -1581,7 +1581,7 @@ def extract_datastore_url(html_content: str) -> Optional[str]:
     return None
 
 
-def extract_page_number_from_html(html_content: str, page_id: str) -> Optional[int]:
+def extract_page_number_from_html(html_content: str, page_id: str) -> int | None:
     """Extract PDF page number from HTML content for a specific page_id.
 
     This is a fallback mechanism for older versions of the annotation page
@@ -1611,7 +1611,7 @@ def extract_page_number_from_html(html_content: str, page_id: str) -> Optional[i
     return None
 
 
-def fetch_annotations(tinyhost_link: str) -> Tuple[Dict[str, Any], str, str]:
+def fetch_annotations(tinyhost_link: str) -> tuple[dict[str, Any], str, str]:
     """Fetch and parse annotations from a tinyhost link."""
     # Request the HTML content
     print(f"Fetching annotations from {tinyhost_link}")
@@ -1637,7 +1637,7 @@ def fetch_annotations(tinyhost_link: str) -> Tuple[Dict[str, Any], str, str]:
         return {}, tinyhost_link, html_content
 
 
-def process_annotations(annotations_by_link: List[Tuple[Dict[str, Any], str, str]]) -> Dict[str, List[Dict[str, Any]]]:
+def process_annotations(annotations_by_link: list[tuple[dict[str, Any], str, str]]) -> dict[str, list[dict[str, Any]]]:
     """Process and categorize annotations by feedback type."""
     results = {
         "public_document": [],
@@ -1741,7 +1741,7 @@ def process_annotations(annotations_by_link: List[Tuple[Dict[str, Any], str, str
     return results
 
 
-def print_annotation_report(annotation_results: Dict[str, List[Dict[str, Any]]], pdf_s3_client=None):
+def print_annotation_report(annotation_results: dict[str, list[dict[str, Any]]], pdf_s3_client=None):
     """Print a summary report of annotations."""
     total_pages = sum(len(items) for items in annotation_results.values())
 
@@ -1812,7 +1812,7 @@ def print_annotation_report(annotation_results: Dict[str, List[Dict[str, Any]]],
                     print(f"    - {pii_type}: {count} ({count/len(private_with_pii)*100:.1f}%)")
 
         # Print any other PII types not in our categories (like "other")
-        other_pii = [pii_type for pii_type in pii_counts_private.keys() if not any(pii_type in types for types in pii_categories.values())]
+        other_pii = [pii_type for pii_type in pii_counts_private if not any(pii_type in types for types in pii_categories.values())]
         if other_pii:
             print("\n  Other PII types:")
             for pii_type in other_pii:

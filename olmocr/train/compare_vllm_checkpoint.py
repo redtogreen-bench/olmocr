@@ -13,7 +13,6 @@ import random
 import shutil
 import tempfile
 from io import BytesIO
-from typing import Dict, List
 
 import numpy as np
 import PIL.Image
@@ -61,7 +60,7 @@ def image_to_base64_data_url(image):
     return f"data:image/png;base64,{img_str}"
 
 
-async def load_pdf_prompts(num_samples: int = 100, seed: int = 42, max_length: int = 2048) -> List[Dict[str, str]]:
+async def load_pdf_prompts(num_samples: int = 100, seed: int = 42, max_length: int = 2048) -> list[dict[str, str]]:
     """Load prompts and images from olmOCR-mix-0225-benchmarkset dataset with fixed random seed."""
     print(f"Loading olmOCR-mix-0225-benchmarkset dataset with {num_samples} samples and seed {seed}")
 
@@ -113,7 +112,7 @@ async def load_pdf_prompts(num_samples: int = 100, seed: int = 42, max_length: i
         return queries
 
 
-def process_single_prompt(sample: Dict[str, any], llm, hf_model, processor, sampling_params, device, args):
+def process_single_prompt(sample: dict[str, any], llm, hf_model, processor, sampling_params, device, args):
     """Process a single prompt with image and return comparison results."""
     # Track if we found the first mismatch for max_prob_first_diff
     found_first_mismatch = False

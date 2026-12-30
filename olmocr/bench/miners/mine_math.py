@@ -23,7 +23,6 @@ import os
 import random
 import re
 from concurrent.futures import ProcessPoolExecutor, as_completed
-from typing import Dict, List, Optional, Tuple
 
 import numba
 import numpy as np
@@ -32,8 +31,6 @@ from tqdm import tqdm
 from olmocr.bench.katex.render import render_equation
 from olmocr.bench.tests import (
     MathTest,  # Assumes MathTest is JSON serializable or has __dict__
-)
-from olmocr.bench.tests import (
     save_tests,  # Original saving function (not used for incremental save)
 )
 
@@ -81,7 +78,7 @@ def extract_candidate_content(candidate_file: str) -> str:
         return ""
 
 
-def extract_math_from_tex(tex_content: str) -> List[Tuple[str, str]]:
+def extract_math_from_tex(tex_content: str) -> list[tuple[str, str]]:
     """
     Extract math equations from TeX content.
     Returns list of tuples (equation_type, equation_content)
@@ -159,7 +156,7 @@ def backtrack(dp, candidate_arr, text_arr, m, best_end):
     return j  # start index in text
 
 
-def find_matching_content(candidate_text: str, tex_content: str, sim_threshold: float) -> Optional[str]:
+def find_matching_content(candidate_text: str, tex_content: str, sim_threshold: float) -> str | None:
     """
     Find the substring of tex_content that most closely matches candidate_text using
     dynamic programming accelerated by numba. Returns the matching substring if its
@@ -193,7 +190,7 @@ def find_matching_content(candidate_text: str, tex_content: str, sim_threshold: 
     return tex_norm[start_index:best_end]
 
 
-def parse_candidate_filename(filename: str) -> Optional[Tuple[str, int]]:
+def parse_candidate_filename(filename: str) -> tuple[str, int] | None:
     """
     Parse candidate filename in the format: [tex file basename]_pg[pagenum]_repeat1.md
     Returns tuple (tex_basename, page_num) or None if the format doesn't match.
@@ -216,7 +213,7 @@ def validate_equation(equation: str) -> bool:
     return rendered is not None
 
 
-def process_candidate_file(candidate_file: str, pdfs_folder: str, sim_threshold: float) -> List[MathTest]:
+def process_candidate_file(candidate_file: str, pdfs_folder: str, sim_threshold: float) -> list[MathTest]:
     """
     Process a single candidate file.
     Returns a list of MathTest objects extracted from the corresponding TeX file.
@@ -275,7 +272,7 @@ def process_candidate_file(candidate_file: str, pdfs_folder: str, sim_threshold:
     return tests
 
 
-def process_tex_file_group(tex_basename: str, candidate_files: List[str], pdfs_folder: str, sim_threshold: float, max_pages: int) -> List[MathTest]:
+def process_tex_file_group(tex_basename: str, candidate_files: list[str], pdfs_folder: str, sim_threshold: float, max_pages: int) -> list[MathTest]:
     """
     For a given TeX file, group candidate files by page, randomly shuffle the pages,
     and process them one-by-one. Stop once max_pages (pages with valid equations) have
@@ -285,7 +282,7 @@ def process_tex_file_group(tex_basename: str, candidate_files: List[str], pdfs_f
     valid_pages = set()
 
     # Group candidate files by page number.
-    page_dict: Dict[int, List[str]] = {}
+    page_dict: dict[int, list[str]] = {}
     for candidate_file in candidate_files:
         parse_result = parse_candidate_filename(candidate_file)
         if not parse_result:
@@ -333,7 +330,7 @@ def main():
     logging.info("Found %d candidate files.", len(candidate_files))
 
     # Group candidate files by TeX basename.
-    tex_groups: Dict[str, List[str]] = {}
+    tex_groups: dict[str, list[str]] = {}
     for candidate_file in candidate_files:
         parse_result = parse_candidate_filename(candidate_file)
         if not parse_result:

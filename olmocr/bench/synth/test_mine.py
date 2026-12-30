@@ -896,17 +896,17 @@ class TestMineTests(unittest.TestCase):
         <body>
             <h1>Math Expressions Test</h1>
             
-            <p>Inline math expression: \(E = mc^2\)</p>
+            <p>Inline math expression: \\(E = mc^2\\)</p>
             
             <p>Block math expression:</p>
-            <p>\[
+            <p>\\[
             \\frac{d}{dx}(x^n) = nx^{n-1}
-            \]</p>
+            \\]</p>
             
             <p>Another complex equation:</p>
-            <p>\[
-            \int_{a}^{b} f(x) \, dx = F(b) - F(a)
-            \]</p>
+            <p>\\[
+            \\int_{a}^{b} f(x) \\, dx = F(b) - F(a)
+            \\]</p>
         </body>
         </html>
         """

@@ -1,9 +1,8 @@
 import os
 import subprocess
-from typing import List, Union
 
 
-def convert_image_to_pdf_bytes(image_files: Union[str, List[str]]) -> bytes:
+def convert_image_to_pdf_bytes(image_files: str | list[str]) -> bytes:
     """
     Convert one or multiple image files to PDF bytes.
 
